@@ -151,4 +151,4 @@ export default workflow('reflexes-archaiques-conversation', 'Site Réflexes arch
   .to(envoyer)
   .add(sticky(`## Conversation à transmettre à Audrey
 Appelé par le flux du chat après chaque échange. Si le visiteur a écrit un téléphone ou un e-mail, on attend 10 minutes de silence puis toute la conversation part par mail à Audrey Marat. Si le visiteur revient plus tard, la conversation complète repart.
-Source de ce flux : chat/flux-conversation.js.`, [], { position: [0, -240], width: 900, height: 180, color: 5 }));
+Source de ce flux : dépôt ReflexesArchaiques, chat/flux-conversation.js.`, [], { position: [0, -240], width: 900, height: 180, color: 5 }));

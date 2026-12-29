@@ -331,4 +331,4 @@ export default workflow('reflexes-archaiques-chat', 'Site Réflexes archaïques,
   .add(sticky(`## Chat du site Réflexes archaïques
 Le widget @n8n/chat du site (dépôt ReflexesArchaiques, www/js/chat.js) appelle ce Chat Trigger. L'agent répond uniquement d'après connaissance.md, publié par le site (textes d'Audrey Marat, reflexes.org, Wikipédia). Si ce fichier ne se charge pas, il ne répond pas de tête : réponse de secours. Les liens inventés sont retirés. Chaque échange est archivé 30 jours dans chat_reflexes_archaiques.
 Si le visiteur laisse un téléphone ou un e-mail, le flux « Conversation à transmettre » envoie la conversation à Audrey Marat.
-Source de ce flux : chat/flux-chat.js.`, [], { position: [200, -240], width: 900, height: 200, color: 5 }));
+Source de ce flux : dépôt ReflexesArchaiques, chat/flux-chat.js.`, [], { position: [200, -240], width: 900, height: 200, color: 5 }));

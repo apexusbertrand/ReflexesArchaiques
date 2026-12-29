@@ -464,4 +464,4 @@ export default workflow('reflexes-archaiques-agenda', 'Site Réflexes archaïque
   .add(mailMessage.onError(messageEchoue))
   .add(sticky(`## Agenda public du site Réflexes archaïques
 Trois demandes du site : la liste des créneaux (jamais de nom), une réservation, un message de contact. L'agenda est la table agenda_reflexes_archaiques : une ligne par créneau ouvert, id_reservation vide = libre. Le créneau est pris par une écriture filtrée sur « encore libre », donc jamais deux fois.
-Réservations et messages partent à chamonix@reflexesarchaiques.org. L'administration a son propre flux. Source : serveur/flux-agenda.js.`, [], { position: [0, -240], width: 900, height: 180, color: 5 }));
+Réservations et messages partent à chamonix@reflexesarchaiques.org. L'administration a son propre flux. Source : dépôt ReflexesArchaiques, serveur/flux-agenda.js.`, [], { position: [0, -240], width: 900, height: 180, color: 5 }));
