@@ -530,6 +530,30 @@ describe('chat', { concurrency: true }, () => {
     await page.waitForFunction(() => Math.abs(document.getElementById('contact').getBoundingClientRect().top) < 200);
   }));
 
+  test('question posée dès l’ouverture, agenda lent ou en panne', avec({}, async (_, ctx, bdd) => {
+    const vus = await brancherChat(ctx, () => 'ok');
+    await ctx.route(API.replace('**', 'creneaux'), async (route) => { await new Promise((ok) => { setTimeout(ok, 1000); }); return route.fallback(); });
+    for (const attendu of [ouverts(bdd), undefined]) {
+      bdd.panne = !attendu;
+      const page = await ctx.newPage();
+      await page.goto(racine);
+      await page.click('.chat-bouton');
+      await demander(page, 'Une place samedi ?');
+      await page.waitForFunction(() => document.querySelector('#n8n-chat .recu').innerHTML);
+      assert.deepEqual(vus.messages.at(-1).metadata.creneaux, attendu);
+    }
+  }));
+
+  test('le flux ne confond pas « complet » et « agenda non reçu »', () => {
+    const preparer = (creneaux) => new Function('$', '$now', noeudsCode('chat/flux-chat.js')['Préparer le message'])(
+      () => ({ first: () => ({ json: { chatInput: 'Une place ?', metadata: { creneaux } } }) }),
+      { setZone: () => ({ toFormat: () => '2026-12-29T21:00' }) },
+    )[0].json.creneaux;
+    assert.equal(preparer(['2027-01-09T09:00']), '- samedi 9 janvier 2027 : [9h](#creneau=2027-01-09T09:00)');
+    assert.match(preparer([]), /^Aucun créneau libre/);
+    assert.match(preparer(undefined), /^Liste non reçue/);
+  });
+
   test('chat injoignable : on arrive au formulaire de contact', avec({}, async (ouvrir, ctx) => {
     await ctx.route('https://cdn.jsdelivr.net/**', (route) => route.abort());
     const page = await ouvrir();

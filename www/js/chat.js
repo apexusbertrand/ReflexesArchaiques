@@ -34,9 +34,10 @@
       initialMessages: accueil,
       i18n: { en: { title: 'Une question ?', subtitle: 'Réflexes, rendez-vous, contact', footer: '', getStarted: 'Nouvelle conversation', inputPlaceholder: 'Votre question', closeButtonTooltip: 'Fermer' } },
       // Relu à chaque message : l'assistant ne propose que des créneaux encore libres.
+      // Agenda pas lu : rien n'est envoyé, pour qu'il ne réponde pas qu'il n'y a plus de place.
       metadata: {
         get page() { return location.pathname; },
-        get creneaux() { return Agenda.creneauxLibres(); },
+        get creneaux() { return Agenda.etat === 'pret' ? Agenda.creneauxLibres() : undefined; },
       },
     });
 
@@ -73,9 +74,10 @@
   async function ouvrir() {
     bouton.disabled = true;
     bouton.setAttribute('aria-busy', 'true');
-    if (Agenda.etat !== 'pret') Agenda.charger(); // l'assistant aura les créneaux libres avec la première question
+    // L'assistant doit avoir les créneaux libres dès la première question : on les attend, 3 secondes au plus.
+    const agenda = Agenda.etat === 'pret' || Promise.race([Agenda.charger(), new Promise((ok) => { setTimeout(ok, 3000); })]);
     try {
-      const fenetre = await (widget ??= charger());
+      const [fenetre] = await Promise.all([widget ??= charger(), agenda]);
       basculer(true);
       // Au doigt, on laisse lire l'accueil : le clavier ne s'ouvre que si le visiteur touche le champ.
       const cible = matchMedia('(pointer:fine)').matches ? await element('#n8n-chat textarea') : fenetre.querySelector('.chat-fermer');

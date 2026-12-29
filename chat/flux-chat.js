@@ -79,7 +79,7 @@ return [{ json: {
   question,
   connaissance,
   libres,
-  creneaux: creneaux || 'Aucun créneau libre pour le moment.',
+  creneaux: creneaux || (Array.isArray(entree.metadata?.creneaux) ? 'Aucun créneau libre pour le moment.' : 'Liste non reçue. Ne dis pas que c’est complet : renvoie vers [la rubrique Réserver](#reservation).'),
   aujourdhui: enClair(maintenant.slice(0, 10)),
   coordonnees: coordonnees(question).length ? 'oui' : 'non',
 } }];`,
