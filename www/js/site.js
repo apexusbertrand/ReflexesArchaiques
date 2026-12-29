@@ -1,4 +1,4 @@
-// Menu du téléphone, barre du bas, bouton WhatsApp, formulaire de contact et année du pied de page.
+// Menu du téléphone, changement de langue, barre du bas, bouton WhatsApp, formulaire de contact et année du pied de page.
 
 (() => {
   const bouton = document.querySelector('.menu-bouton');
@@ -10,6 +10,12 @@
     if (e.key === 'Escape' && ouvert()) { ouvrir(false); bouton.focus(); }
   });
 })();
+
+// FR / EN : l'autre version s'ouvre à la rubrique en cours de lecture.
+document.querySelector('.langue').addEventListener('click', (e) => {
+  const lue = [...document.querySelectorAll('section[id]')].filter((s) => s.getBoundingClientRect().top < innerHeight / 2).at(-1);
+  e.currentTarget.hash = lue ? lue.id : '';
+});
 
 (() => {
   const barre = document.querySelector('.barre');
@@ -31,18 +37,18 @@
     const valeurs = valeursValides(form);
     if (!valeurs) return;
     bouton.disabled = true;
-    retour.textContent = 'Envoi en cours...';
+    retour.textContent = T('Envoi en cours...', 'Sending...');
     const { ok } = await Serveur.appeler('message', valeurs);
     bouton.disabled = false;
     if (ok) {
-      retour.textContent = 'Merci pour votre envoi !';
+      retour.textContent = T('Merci pour votre envoi !', 'Thank you for your message!');
       form.reset();
       return;
     }
     // Rien n'est perdu : la messagerie du visiteur s'ouvre avec le message déjà rédigé.
     const { email } = CONFIG.cabinet;
-    const adresse = `mailto:${email}?subject=${encodeURIComponent(valeurs.objet || 'Message depuis le site')}&body=${encodeURIComponent(valeurs.message.replaceAll('\n', '\r\n'))}`;
-    retour.replaceChildren('Le message n’est pas parti. ', el('a', { href: adresse, texte: 'L’envoyer depuis ma messagerie' }));
+    const adresse = `mailto:${email}?subject=${encodeURIComponent(valeurs.objet || T('Message depuis le site', 'Message from the website'))}&body=${encodeURIComponent(valeurs.message.replaceAll('\n', '\r\n'))}`;
+    retour.replaceChildren(`${T('Le message n’est pas parti.', 'Your message was not sent.')} `, el('a', { href: adresse, texte: T('L’envoyer depuis ma messagerie', 'Send it from my email app') }));
   });
 })();
 

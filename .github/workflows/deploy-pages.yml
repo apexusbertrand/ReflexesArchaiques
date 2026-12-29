@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       # Un numéro de version sur les CSS et JS, pour ne jamais mélanger avec ceux gardés en cache.
-      - run: sed -i -E "s#\"((css|js)/[^\"]+)\"#\"\1?v=${GITHUB_SHA::7}\"#g" www/*.html
+      - run: sed -i -E "s#\"((\.\./)?(css|js)/[^\"]+)\"#\"\1?v=${GITHUB_SHA::7}\"#g" www/*.html www/en/*.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: www

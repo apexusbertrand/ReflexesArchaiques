@@ -1,7 +1,7 @@
 // Flux n8n « Site Réflexes archaïques, Agenda » (SDK n8n) : ce que le site public peut demander.
 // C'est la copie de référence : modifier ici, valider, puis mettre à jour le flux dans n8n.
 //   GET  /webhook/reflexes-archaiques/creneaux  les créneaux à venir, libres ou pris, sans aucun nom
-//   POST /webhook/reflexes-archaiques/reserver  { creneau, rendezVous, prenom, nom, email, telephone }
+//   POST /webhook/reflexes-archaiques/reserver  { creneau, rendezVous, prenom, nom, email, telephone, langue }
 //   POST /webhook/reflexes-archaiques/message   { nom, email, objet, message }
 const agenda = { __rl: true, mode: 'id', value: '9WFQ6ETgYlKywt4U', cachedResultName: 'agenda_reflexes_archaiques' };
 const gmail = { gmailOAuth2: { id: 'Lvc7ImPNsOcz6WAu', name: 'Gmail Claude' } };
@@ -104,6 +104,7 @@ const verifier = node({
       jsCode: `// Contrôle la demande et rédige les deux mails. Le créneau n'est pris qu'au nœud suivant.
 const DEMO = true; // à passer à false pour la vraie mise en ligne
 const RENDEZ_VOUS = { bilan: '1ère rencontre, test de vos réflexes (75 €)', suivi: 'Suivi (50 €)' }; // comme dans www/js/config.js
+const APPOINTMENTS = { bilan: 'First meeting, reflex assessment (€75)', suivi: 'Follow-up session (€50)' };
 const MAX_PAR_PERSONNE = 4; // rendez-vous à venir pour un même e-mail ou téléphone
 const MAX_PAR_HEURE = 10; // au-delà, c'est sans doute un robot qui remplit l'agenda
 
@@ -132,8 +133,12 @@ if (pris.filter((l) => l.email === r.email || memeTelephone(l)).length >= MAX_PA
 if (pris.filter((l) => l.reserve_le > ilYaUneHeure).length >= MAX_PAR_HEURE) return refuser(429, 'trop');
 
 const id = require('crypto').randomUUID();
-const jour = new Date(r.creneau.slice(0, 10) + 'T00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const quand = jour + ' à ' + Number(r.creneau.slice(11, 13)) + 'h' + r.creneau.slice(14);
+const jour = (langue) => new Date(r.creneau.slice(0, 10) + 'T00:00Z').toLocaleDateString(langue, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const heure = (signe) => Number(r.creneau.slice(11, 13)) + signe + r.creneau.slice(14);
+const quand = jour('fr-FR') + ' à ' + heure('h');
+const when = jour('en-GB') + ' at ' + heure(':');
+const anglais = b.langue === 'en';
+const itineraire = 'https://www.google.com/maps/search/?api=1&query=Corpus+Sant%C3%A9%2C+7+place+Edmond+Desailloud%2C+74400+Chamonix-Mont-Blanc';
 
 const mailCabinet = {
   sujet: 'Réservation : ' + quand + ', ' + r.prenom + ' ' + r.nom,
@@ -142,12 +147,26 @@ const mailCabinet = {
     'Créneau : ' + quand,
     'Rendez-vous : ' + RENDEZ_VOUS[r.rendezVous],
     'Prénom : ' + r.prenom, 'Nom : ' + r.nom, 'E-mail : ' + r.email, 'Téléphone : ' + r.telephone, '',
+    ...(anglais ? ['Réservé depuis la version anglaise du site : sa confirmation est en anglais.', ''] : []),
     'Une confirmation part aussi à la personne. Répondre à ce mail lui écrit directement.',
     'Agenda : https://apexusbertrand.github.io/ReflexesArchaiques/admin.html',
     ...(DEMO ? ['', 'Mail envoyé par la nouvelle version du site, encore en démonstration.'] : []),
   ].join('\\n'),
 };
-const mailVisiteur = {
+const mailVisiteur = anglais ? {
+  sujet: 'Your appointment on ' + when,
+  texte: [
+    'Hello ' + r.prenom + ',', '',
+    'Your appointment is booked.', '',
+    ...(DEMO ? ['This is still a demonstration site: Audrey Marat receives your booking, but please check with her by text message before you travel.', ''] : []),
+    when,
+    APPOINTMENTS[r.rendezVous],
+    'Audrey Marat, primitive reflexes',
+    'Corpus santé, 7 place Edmond Desailloud, Chamonix',
+    'Directions: ' + itineraire, '',
+    'Unable to come? Please text Audrey Marat on +33 6 64 67 95 02.',
+  ].join('\\n'),
+} : {
   sujet: 'Votre rendez-vous du ' + quand,
   texte: [
     'Bonjour ' + r.prenom + ',', '',
@@ -157,7 +176,7 @@ const mailVisiteur = {
     RENDEZ_VOUS[r.rendezVous],
     'Audrey Marat, réflexes archaïques',
     'Corpus santé, 7 place Edmond Desailloud, Chamonix',
-    'Itinéraire : https://www.google.com/maps/search/?api=1&query=Corpus+Sant%C3%A9%2C+7+place+Edmond+Desailloud%2C+74400+Chamonix-Mont-Blanc', '',
+    'Itinéraire : ' + itineraire, '',
     'Un empêchement ? Prévenez Audrey Marat par SMS au 06 64 67 95 02.',
   ].join('\\n'),
 };

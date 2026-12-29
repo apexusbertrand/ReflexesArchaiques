@@ -8,7 +8,7 @@ const SOURCES = join(__dirname, '../sources');
 const IMG = join(__dirname, '../www/img');
 // Nom publié, fichier d'origine, largeurs. Jamais plus large que l'original.
 const PHOTOS = [
-  ['accueil', 'hero.jpg', [480, 937]],
+  ['accueil', 'hero.jpg', [480, 750, 937]],
   ['mains', 'mains.jpg', [480, 960]],
   ['audrey', 'audrey.jpg', [400, 684]],
   ['feuille', 'feuille.jpg', [480, 750]],
@@ -40,6 +40,11 @@ const enLigne = (chemin, type) => `data:${type};base64,${readFileSync(chemin).to
   await page.goto(`file://${join(__dirname, 'partage.html')}`);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: join(IMG, 'partage.jpg'), type: 'jpeg', quality: 82 });
+  await page.evaluate(() => {
+    document.querySelector('h1').textContent = 'Primitive reflexes in\u00a0Chamonix.';
+    document.querySelector('p').textContent = 'Audrey Marat, RMTi© certified';
+  });
+  await page.screenshot({ path: join(IMG, 'partage-en.jpg'), type: 'jpeg', quality: 82 });
   await page.setViewportSize({ width: 180, height: 180 });
   await page.setContent(`<body style="margin:0;background:#16362c"><img width="180" height="180" src="${enLigne(join(IMG, 'icone.svg'), 'image/svg+xml')}">`);
   await page.screenshot({ path: join(IMG, 'icone-180.png') });

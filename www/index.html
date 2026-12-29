@@ -3,17 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Réflexes archaïques à Chamonix | Audrey Marat</title>
-<meta name="description" content="Réflexes archaïques à Chamonix, avec Audrey Marat, certifiée RMTi. Réservez votre créneau en ligne.">
+<title>Réflexes archaïques à Chamonix, bilan et suivi | Audrey Marat</title>
+<meta name="description" content="Bilan et suivi des réflexes archaïques à Chamonix, en Haute-Savoie, avec Audrey Marat, certifiée RMTi©. Enfants, adolescents et adultes. Réservez en ligne.">
 <!-- Préversion : à retirer à la mise en ligne définitive (voir CLAUDE.md). -->
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://apexusbertrand.github.io/ReflexesArchaiques/">
+<link rel="alternate" hreflang="fr" href="https://apexusbertrand.github.io/ReflexesArchaiques/">
+<link rel="alternate" hreflang="en" href="https://apexusbertrand.github.io/ReflexesArchaiques/en/">
+<link rel="alternate" hreflang="x-default" href="https://apexusbertrand.github.io/ReflexesArchaiques/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Chamonix réflexes archaïques">
 <meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_GB">
 <meta property="og:title" content="Les réflexes archaïques à Chamonix">
 <meta property="og:description" content="Venez découvrir votre plein potentiel en travaillant simplement vos réflexes.">
 <meta property="og:url" content="https://apexusbertrand.github.io/ReflexesArchaiques/">
 <meta property="og:image" content="https://apexusbertrand.github.io/ReflexesArchaiques/img/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffc23d">
 <link rel="icon" type="image/svg+xml" href="img/icone.svg">
@@ -26,17 +33,30 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "name": "Réflexes archaïques à Chamonix",
-  "url": "https://apexusbertrand.github.io/ReflexesArchaiques/",
-  "image": "https://apexusbertrand.github.io/ReflexesArchaiques/img/partage.jpg",
-  "telephone": "+33664679502",
-  "email": "chamonix@reflexesarchaiques.org",
-  "priceRange": "50 € - 75 €",
-  "address": { "@type": "PostalAddress", "name": "Corpus santé", "streetAddress": "7 place Edmond Desailloud", "addressLocality": "Chamonix", "addressCountry": "FR" },
-  "founder": { "@type": "Person", "name": "Audrey Marat" }
+  "@graph": [
+    { "@type": "WebSite", "name": "Chamonix réflexes archaïques", "url": "https://apexusbertrand.github.io/ReflexesArchaiques/", "inLanguage": ["fr", "en"] },
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://apexusbertrand.github.io/ReflexesArchaiques/#cabinet",
+      "name": "Chamonix réflexes archaïques",
+      "description": "Bilan et suivi des réflexes archaïques à Chamonix, avec Audrey Marat, certifiée RMTi©.",
+      "url": "https://apexusbertrand.github.io/ReflexesArchaiques/",
+      "image": ["https://apexusbertrand.github.io/ReflexesArchaiques/img/partage.jpg", "https://apexusbertrand.github.io/ReflexesArchaiques/img/accueil-937.webp"],
+      "telephone": "+33664679502",
+      "email": "chamonix@reflexesarchaiques.org",
+      "priceRange": "50 € - 75 €",
+      "address": { "@type": "PostalAddress", "streetAddress": "Corpus santé, 7 place Edmond Desailloud", "postalCode": "74400", "addressLocality": "Chamonix-Mont-Blanc", "addressRegion": "Haute-Savoie", "addressCountry": "FR" },
+      "hasMap": "https://www.google.com/maps/search/?api=1&query=Corpus+Sant%C3%A9%2C+7+place+Edmond+Desailloud%2C+74400+Chamonix-Mont-Blanc",
+      "founder": { "@type": "Person", "name": "Audrey Marat", "image": "https://apexusbertrand.github.io/ReflexesArchaiques/img/audrey-684.webp" },
+      "makesOffer": [
+        { "@type": "Offer", "price": "75", "priceCurrency": "EUR", "itemOffered": { "@type": "Service", "name": "1ère rencontre, test de vos réflexes" } },
+        { "@type": "Offer", "price": "50", "priceCurrency": "EUR", "itemOffered": { "@type": "Service", "name": "Suivi" } }
+      ]
+    }
+  ]
 }
 </script>
+<script src="js/langue.js" defer></script>
 <script src="js/config.js" defer></script>
 <script src="js/outils.js" defer></script>
 <script src="js/dates.js" defer></script>
@@ -53,7 +73,8 @@
 <header class="entete">
   <div class="cadre">
     <a class="marque" href="#contenu"><img src="img/icone.svg" alt="" width="40" height="40"><span>Réflexes archaïques<small>Audrey Marat, Chamonix</small></span></a>
-    <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <a class="langue" href="en/" hreflang="en" lang="en" aria-label="English version"><span aria-hidden="true">FR</span><span aria-hidden="true">EN</span></a>
+    <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 18" width="24" height="18" aria-hidden="true"><path d="M2 2h20M2 9h20M2 16h20"/></svg></button>
     <nav class="menu" id="menu" aria-label="Menu principal">
       <a href="#reflexes">Les réflexes</a>
       <a href="#situations">Les situations</a>
@@ -77,7 +98,7 @@
     </p>
     <p class="accueil-infos"><strong>Audrey Marat</strong>, certifiée RMTi© et membre de l’AFReM©.<br>Je consulte les samedis.<br>Corpus santé, 7&nbsp;place Edmond Desailloud, Chamonix</p>
   </div>
-  <img class="accueil-photo" src="img/accueil-937.webp" srcset="img/accueil-480.webp 480w, img/accueil-937.webp 937w" sizes="(min-width: 62rem) 48vw, 100vw" width="937" height="1171" alt="Deux enfants jouent dans une prairie, au pied des montagnes" fetchpriority="high">
+  <img class="accueil-photo" src="img/accueil-937.webp" srcset="img/accueil-480.webp 480w, img/accueil-750.webp 750w, img/accueil-937.webp 937w" sizes="(min-width: 62rem) 48vw, 100vw" width="937" height="1171" alt="Deux enfants jouent dans une prairie, au pied des montagnes" fetchpriority="high">
 </section>
 
 <section class="section" id="reflexes">

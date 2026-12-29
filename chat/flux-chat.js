@@ -12,7 +12,7 @@ const chat = trigger({
       options: { allowedOrigins: 'https://apexusbertrand.github.io', responseMode: 'lastNode' },
     },
   },
-  output: [{ sessionId: 'test', action: 'sendMessage', chatInput: 'Bonjour', metadata: { page: '/', creneaux: ["2027-01-09T09:00"] } }],
+  output: [{ sessionId: 'test', action: 'sendMessage', chatInput: 'Bonjour', metadata: { page: '/', langue: 'fr', creneaux: ["2027-01-09T09:00"] } }],
 });
 
 const lire = node({
@@ -66,12 +66,13 @@ const parJour = {};
 for (const c of libres) (parJour[c.slice(0, 10)] ??= []).push('[' + Number(c.slice(11, 13)) + 'h' + c.slice(14).replace('00', '') + '](#creneau=' + c + ')');
 const creneaux = Object.entries(parJour).map(([jour, heures]) => '- ' + enClair(jour) + ' : ' + heures.join(', ')).join('\\n');
 
+const anglais = entree.metadata?.langue === 'en';
 const question = String(entree.chatInput || '').trim().slice(0, 1000);
 
 // Téléphones et e-mails écrits par le visiteur, ceux d'Audrey Marat mis à part. Même fonction dans flux-conversation.js.
 const coordonnees = (texte) => [
   ...(texte.match(/[^\\s@<>,;:()]+@[^\\s@<>,;:()]+\\.[a-z]{2,}/gi) || []).filter((e) => !/@reflexesarchaiques\\.org$/i.test(e)),
-  ...(texte.match(/(?:(?:\\+|00)33[\\s.-]*(?:\\(0\\)[\\s.-]*)?|(?<!\\d)0)[1-9](?:[\\s.-]*\\d){8}|(?:\\+|00)\\d{2,3}(?:[\\s.-]*\\d){7,10}/g) || []).filter((t) => !t.replace(/\\D/g, '').endsWith('664679502')),
+  ...(texte.match(/(?<!\\d)07\\d{3}[\\s.-]?\\d{6}(?!\\d)|(?:(?:\\+|00)33[\\s.-]*(?:\\(0\\)[\\s.-]*)?|(?<!\\d)0)[1-9](?:[\\s.-]*\\d){8}|(?:\\+|00)\\d{2,3}[\\s.-]*(?:\\(0\\))?(?:[\\s.-]*\\d){7,10}/g) || []).filter((t) => !t.replace(/\\D/g, '').endsWith('664679502')),
 ];
 
 return [{ json: {
@@ -82,10 +83,14 @@ return [{ json: {
   creneaux: creneaux || (Array.isArray(entree.metadata?.creneaux) ? 'Aucun créneau libre pour le moment.' : 'Liste non reçue. Ne dis pas que c’est complet : renvoie vers [la rubrique Réserver](#reservation).'),
   aujourdhui: enClair(maintenant.slice(0, 10)),
   coordonnees: coordonnees(question).length ? 'oui' : 'non',
+  langue: anglais ? 'anglais' : 'français',
+  secours: anglais
+    ? 'I cannot answer at the moment. You can text Audrey Marat on [+33 6 64 67 95 02](sms:+33664679502), email [chamonix@reflexesarchaiques.org](mailto:chamonix@reflexesarchaiques.org), or choose a slot in [the Book section](#reservation).'
+    : 'Je ne peux pas répondre pour le moment. Vous pouvez joindre Audrey Marat par SMS au [06 64 67 95 02](sms:+33664679502) ou par e-mail à [chamonix@reflexesarchaiques.org](mailto:chamonix@reflexesarchaiques.org), et choisir un créneau dans [la rubrique Réserver](#reservation).',
 } }];`,
     },
   },
-  output: [{ pret: true, question: 'Bonjour', connaissance: '# SOURCE 1', libres: ["2027-01-09T09:00"], creneaux: '- samedi 9 janvier 2027 : [9h](#creneau=2027-01-09T09:00)', aujourdhui: 'mardi 29 décembre 2026', coordonnees: 'non' }],
+  output: [{ pret: true, question: 'Bonjour', connaissance: '# SOURCE 1', libres: ["2027-01-09T09:00"], creneaux: '- samedi 9 janvier 2027 : [9h](#creneau=2027-01-09T09:00)', aujourdhui: 'mardi 29 décembre 2026', coordonnees: 'non', langue: 'français', secours: 'Je ne peux pas répondre pour le moment.' }],
 });
 
 const pret = ifElse({
@@ -177,7 +182,8 @@ CONTACT
 - Si « COORDONNÉES DANS SON DERNIER MESSAGE » vaut « non », n'annonce aucun envoi. Si le visiteur pense avoir donné un numéro ou un e-mail, il est incomplet : demande-lui de le vérifier. S'il en a donné un plus tôt dans la conversation, tu peux lui dire que ce qu'il ajoute partira avec.
 
 FORME
-- En français, vouvoiement, ton simple et chaleureux. 2 à 5 phrases, puis la ligne « Source : » s'il y en a une. Une liste courte seulement pour énumérer.
+- Réponds dans la langue du visiteur. S'il n'est pas clair dans laquelle il écrit, prends celle de la page : {{ $('Préparer le message').item.json.langue }}. En français, vouvoiement. Ton simple et chaleureux. 2 à 5 phrases, puis la ligne « Source : » s'il y en a une. Une liste courte seulement pour énumérer.
+- Dans une autre langue que le français, traduis fidèlement ce que dit la CONNAISSANCE, sans rien ajouter, et traduis aussi les phrases toutes faites de cette consigne, les dates et « Source : ». Les liens restent les mêmes. En anglais, « réflexe archaïque » se dit « primitive reflex », une heure s'écrit 9:00, et le numéro [+33 6 64 67 95 02](sms:+33664679502).
 - Pas de titre, pas de gras, pas d'emoji. Seule mise en forme : les liens [texte](adresse).
 - Ne répète pas les coordonnées du visiteur.
 
@@ -313,7 +319,7 @@ const secours = node({
     parameters: {
       mode: 'manual',
       includeOtherFields: false,
-      assignments: { assignments: [{ id: 'output', name: 'output', value: 'Je ne peux pas répondre pour le moment. Vous pouvez joindre Audrey Marat par SMS au [06 64 67 95 02](sms:+33664679502) ou par e-mail à [chamonix@reflexesarchaiques.org](mailto:chamonix@reflexesarchaiques.org), et choisir un créneau dans [la rubrique Réserver](#reservation).', type: 'string' }] },
+      assignments: { assignments: [{ id: 'output', name: 'output', value: expr("{{ $('Préparer le message').first().json.secours }}"), type: 'string' }] },
     },
   },
   output: [{ output: 'Je ne peux pas répondre pour le moment.' }],

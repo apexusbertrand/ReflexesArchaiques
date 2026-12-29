@@ -355,10 +355,11 @@ describe('mise en page', { concurrency: true }, () => {
   for (const [width, height] of [[320, 568], [360, 800], [412, 915], [600, 960], [820, 1180], [915, 412], [1024, 768], [1440, 900], [1920, 1080]]) {
     test(`rien ne dépasse à ${width} x ${height}, ni après rotation`, avec({ viewport: { width, height }, isMobile: width < 1000, hasTouch: width < 1000 }, async (ouvrir) => {
       const page = await ouvrir();
-      await page.locator('.heure').first().click();
+      const anglaise = await ouvrir('en/');
+      for (const p of [page, anglaise]) await p.locator('.heure').first().click();
       const admin = await ouvrir('admin.html');
       for (const taille of [{ width, height }, { width: Math.max(320, height), height: width }, { width, height }]) {
-        for (const p of [page, admin]) {
+        for (const p of [page, anglaise, admin]) {
           await p.setViewportSize(taille);
           const { largeur, trop } = await p.evaluate(() => {
             const largeur = document.documentElement.clientWidth;
@@ -393,8 +394,8 @@ describe('mise en page', { concurrency: true }, () => {
   }));
 });
 
-test('les coordonnées et les prix de config.js sont les mêmes que dans la page', avec({}, async (ouvrir) => {
-  const page = await ouvrir();
+for (const langue of ['', 'en/']) test(`les coordonnées et les prix de config.js sont les mêmes que dans la page ${langue}`, avec({}, async (ouvrir) => {
+  const page = await ouvrir(langue);
   const config = await page.evaluate('CONFIG');
   const contact = (await page.innerText('address')).replace(/\s+/g, ' ');
   for (const v of [config.cabinet.telephone, config.cabinet.email, config.cabinet.adresse]) assert.ok(contact.includes(v), v);
@@ -412,6 +413,87 @@ test('chaque phrase du site d’origine est là, entière', avec({}, async (ouvr
   const origine = readFileSync(join(__dirname, 'textes-origine.txt'), 'utf8').trim().split('\n');
   assert.deepEqual(origine.filter((phrase) => !blocs.includes(nettoyer(phrase))), []);
 }));
+
+describe('version anglaise', { concurrency: true }, () => {
+  test('fabriquée à partir de la page française, à jour', () => {
+    const { pageAnglaise, SORTIE } = require('../outils/anglais.cjs');
+    assert.equal(readFileSync(SORTIE, 'utf8'), pageAnglaise(), 'relancer node outils/anglais.cjs');
+  });
+
+  test('le bouton FR / EN garde la rubrique en cours de lecture', avec({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }, async (ouvrir) => {
+    const page = await ouvrir();
+    // Au doigt, à sa place : page.tap() ferait d'abord défiler, comme pour tout élément collé en haut.
+    const toucher = async () => { const { x, y, width, height } = await page.locator('.langue').boundingBox(); await page.touchscreen.tap(x + width / 2, y + height / 2); };
+    await page.evaluate(() => document.getElementById('audrey').scrollIntoView({ behavior: 'instant' }));
+    await toucher();
+    await page.waitForURL('**/en/#audrey');
+    assert.equal(await page.getAttribute('html', 'lang'), 'en');
+    assert.equal(await page.locator('.langue span').nth(1).evaluate((e) => getComputedStyle(e).color), 'rgb(255, 194, 61)');
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await toucher();
+    await page.waitForURL(/\/#?$/);
+    assert.equal(await page.getAttribute('html', 'lang'), 'fr');
+  }));
+
+  test('réservation : écran et confirmation en anglais, mail au cabinet en français', avec({ creneaux: ['2027-01-09T09:00', '2027-01-09T14:00'], maintenant: '2027-01-05T09:00:00Z' }, async (ouvrir, ctx, bdd) => {
+    const page = await ouvrir('en/');
+    assert.deepEqual(await heures(page), ['9:00', '14:00']);
+    await page.locator('.heure').nth(1).click();
+    await envoyer(page);
+    assert.match(await page.innerText('#agenda'), /2 free[^]*Please enter your first name\./);
+    await remplir(page, { ...VISITEUR, telephone: '+44 7911 123456' });
+    assert.match(await page.innerText('#agenda [type=submit]'), /^Book Saturday,? 9 January at 14:00$/);
+    await envoyer(page);
+    await page.waitForSelector('.confirmation');
+    assert.match(await page.innerText('.confirmation'), /You’re booked, Camille[^]*Saturday,? 9 January 2027 at 14:00/);
+    const [cabinet, visiteur] = bdd.mails;
+    assert.equal(cabinet.sujet, 'Réservation : samedi 9 janvier 2027 à 14h00, Camille Test');
+    assert.match(cabinet.texte, /Suivi \(50 €\)[^]*version anglaise/);
+    assert.match(visiteur.sujet, /^Your appointment on Saturday,? 9 January 2027 at 14:00$/);
+    assert.match(visiteur.texte, /^Hello Camille,[^]*Follow-up session \(€50\)[^]*\+33 6 64 67 95 02\.$/);
+    assert.doesNotMatch(await page.innerText('body') + visiteur.texte, /réservé|Réserver|créneau|rendez-vous|mercredi|samedi/i);
+  }));
+
+  test('contact et chat en anglais', avec({}, async (ouvrir, ctx) => {
+    const vus = await brancherChat(ctx, () => 'ok');
+    const page = await ouvrir('en/');
+    await page.click('#formulaire-contact button');
+    assert.equal(await page.innerText('#c-email-erreur'), 'Please check your email address.');
+    await page.fill('#c-nom', 'Zoe');
+    await page.fill('#c-email', 'zoe@exemple.fr');
+    await page.fill('#c-message', 'Hello');
+    await page.click('#formulaire-contact button');
+    await page.locator('.retour', { hasText: 'Thank you' }).waitFor();
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.locator('.chat-bouton', { hasText: 'Any questions?' }).click();
+    await demander(page, 'A slot?');
+    await page.waitForFunction(() => document.querySelector('#n8n-chat .recu').innerHTML);
+    assert.equal(vus.messages[0].metadata.langue, 'en');
+  }));
+});
+
+// Ce que Google lit : chaque version désigne l'autre, partout à la même adresse.
+test('référencement : adresses, langues, plan du site, données structurées', () => {
+  const lire = (f) => readFileSync(join(WWW, f), 'utf8');
+  const fr = lire('index.html');
+  const [, adresse] = fr.match(/rel="canonical" href="([^"]+)"/);
+  const versions = { fr: adresse, en: `${adresse}en/`, 'x-default': adresse };
+  for (const [page, langue] of [[fr, 'fr'], [lire('en/index.html'), 'en']]) {
+    assert.ok(page.includes(`<html lang="${langue}">`));
+    assert.ok(page.includes(`rel="canonical" href="${versions[langue]}"`) && page.includes(`og:url" content="${versions[langue]}"`));
+    assert.deepEqual(Object.fromEntries([...page.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => m.slice(1))), versions);
+    assert.ok(page.match(/<title>([^<]+)/)[1].length <= 65);
+    const description = page.match(/name="description" content="([^"]+)/)[1];
+    assert.ok(description.length >= 110 && description.length <= 160, `${description.length} caractères`);
+    assert.equal(page.match(/<h1/g).length, 1);
+    const donnees = JSON.parse(page.match(/ld\+json">([^]*?)<\/script>/)[1])['@graph'];
+    assert.equal(donnees[1].telephone, '+33664679502');
+    for (const image of [page.match(/og:image" content="([^"]+)/)[1], ...donnees[1].image]) assert.ok(existsSync(join(WWW, image.replace(adresse, ''))), image);
+    assert.equal(page.includes('noindex'), /^Disallow: \/$/m.test(lire('robots.txt')), 'noindex et robots.txt se changent ensemble');
+  }
+  assert.deepEqual([...lire('sitemap.xml').matchAll(/<loc>([^<]+)/g)].map((m) => m[1]), [versions.fr, versions.en]);
+  assert.ok(lire('robots.txt').includes(`Sitemap: ${adresse}sitemap.xml`));
+});
 
 describe('bouton WhatsApp', () => {
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
@@ -445,7 +527,7 @@ describe('conversation transmise', () => {
   const chercher = (...textes) => executer('Coordonnées laissées ?', textes.map((t) => ({ message_visiteur: t })), { echange: 2 })[0]?.json.trouvees ?? [];
 
   test('téléphones et e-mails reconnus', () => {
-    for (const t of ['06 12 34 56 78', '0612345678', '06.12.34.56.78', '04-50-12-34-56', '+33 6 12 34 56 78', '+33 (0)6 12 34 56 78', '0033612345678', '+41 79 123 45 67', 'zoe.martin@exemple.fr']) assert.deepEqual(chercher(`Bonjour, ${t}, merci`), [t]);
+    for (const t of ['06 12 34 56 78', '0612345678', '06.12.34.56.78', '04-50-12-34-56', '+33 6 12 34 56 78', '+33 (0)6 12 34 56 78', '0033612345678', '+41 79 123 45 67', 'zoe.martin@exemple.fr', '07911 123456', '+44 7911 123456', '+44 (0)7911 123456']) assert.deepEqual(chercher(`Bonjour, ${t}, merci`), [t]);
     assert.deepEqual(chercher('zoe@exemple.fr.', 'ou au 0612345678 10h'), ['zoe@exemple.fr', '0612345678']);
     for (const t of ['06 64 67 95 02 ?', '+33 6 64 67 95 02', 'chamonix@reflexesarchaiques.org', '06 12 34', 'le 09/01/2027 à 10h', 'né le 2019-03-14, 7 ans, 75 €', '']) assert.deepEqual(chercher(t), [], t);
   });

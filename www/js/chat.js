@@ -8,7 +8,7 @@
   const page = document.documentElement;
   let widget; // promesse de la fenêtre du chat, créée au premier clic
 
-  const bouton = el('button', { type: 'button', class: 'chat-bouton', 'aria-expanded': 'false', texte: 'Une question\u00a0?', clic: ouvrir });
+  const bouton = el('button', { type: 'button', class: 'chat-bouton', 'aria-expanded': 'false', texte: T('Une question\u00a0?', 'Any questions?'), clic: ouvrir });
   document.body.append(bouton);
 
   // Le bouton s'efface quand un formulaire arrive en bas de l'écran, pour ne couvrir ni un champ ni « Réserver ».
@@ -32,11 +32,15 @@
       showWelcomeScreen: false,
       defaultLanguage: 'en',
       initialMessages: accueil,
-      i18n: { en: { title: 'Une question ?', subtitle: 'Réflexes, rendez-vous, contact', footer: '', getStarted: 'Nouvelle conversation', inputPlaceholder: 'Votre question', closeButtonTooltip: 'Fermer' } },
+      i18n: { en: {
+        title: T('Une question ?', 'Any questions?'), subtitle: T('Réflexes, rendez-vous, contact', 'Reflexes, appointments, contact'), footer: '',
+        getStarted: T('Nouvelle conversation', 'New conversation'), inputPlaceholder: T('Votre question', 'Your question'), closeButtonTooltip: T('Fermer', 'Close'),
+      } },
       // Relu à chaque message : l'assistant ne propose que des créneaux encore libres.
       // Agenda pas lu : rien n'est envoyé, pour qu'il ne réponde pas qu'il n'y a plus de place.
       metadata: {
         get page() { return location.pathname; },
+        langue: T('fr', 'en'),
         get creneaux() { return Agenda.etat === 'pret' ? Agenda.creneauxLibres() : undefined; },
       },
     });
@@ -44,8 +48,8 @@
     const racine = await element('#n8n-chat');
     const fenetre = await element('#n8n-chat .chat-window');
     fenetre.setAttribute('role', 'dialog');
-    fenetre.setAttribute('aria-label', 'Assistant Réflexes archaïques');
-    fenetre.append(el('button', { type: 'button', class: 'chat-fermer', 'aria-label': 'Fermer le chat', texte: '×', clic: fermer }));
+    fenetre.setAttribute('aria-label', T('Assistant Réflexes archaïques', 'Primitive reflexes assistant'));
+    fenetre.append(el('button', { type: 'button', class: 'chat-fermer', 'aria-label': T('Fermer le chat', 'Close the chat'), texte: '×', clic: fermer }));
     racine.addEventListener('click', suivreLien);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ouvert()) fermer(); });
     return fenetre;

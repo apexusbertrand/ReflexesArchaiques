@@ -48,7 +48,7 @@ const chercher = node({
       jsCode: `// Téléphones et e-mails écrits par le visiteur, ceux d'Audrey Marat mis à part. Même fonction dans flux-chat.js.
 const coordonnees = (texte) => [
   ...(texte.match(/[^\\s@<>,;:()]+@[^\\s@<>,;:()]+\\.[a-z]{2,}/gi) || []).filter((e) => !/@reflexesarchaiques\\.org$/i.test(e)),
-  ...(texte.match(/(?:(?:\\+|00)33[\\s.-]*(?:\\(0\\)[\\s.-]*)?|(?<!\\d)0)[1-9](?:[\\s.-]*\\d){8}|(?:\\+|00)\\d{2,3}(?:[\\s.-]*\\d){7,10}/g) || []).filter((t) => !t.replace(/\\D/g, '').endsWith('664679502')),
+  ...(texte.match(/(?<!\\d)07\\d{3}[\\s.-]?\\d{6}(?!\\d)|(?:(?:\\+|00)33[\\s.-]*(?:\\(0\\)[\\s.-]*)?|(?<!\\d)0)[1-9](?:[\\s.-]*\\d){8}|(?:\\+|00)\\d{2,3}[\\s.-]*(?:\\(0\\))?(?:[\\s.-]*\\d){7,10}/g) || []).filter((t) => !t.replace(/\\D/g, '').endsWith('664679502')),
 ];
 
 // Sans coordonnées dans la conversation, on s'arrête là : aucun mail.

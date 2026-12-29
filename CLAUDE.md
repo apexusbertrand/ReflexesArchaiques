@@ -5,6 +5,7 @@ Site d'Audrey Marat (réflexes archaïques, méthode RMTi, Chamonix) : une page 
 C'est une démo à valider, en `noindex`, publiée à chaque push sur `main` par `.github/workflows/deploy-pages.yml` :
 
 - Site : https://apexusbertrand.github.io/ReflexesArchaiques/
+- En anglais : https://apexusbertrand.github.io/ReflexesArchaiques/en/
 - Administration : https://apexusbertrand.github.io/ReflexesArchaiques/admin.html
 
 ## Organisation
@@ -12,10 +13,12 @@ C'est une démo à valider, en `noindex`, publiée à chaque push sur `main` par
 HTML, CSS et JavaScript sans dépendance ni compilation. Seul `www/` est publié.
 
     www/index.html        tout le contenu du site, dans l'ordre de la page
+    www/en/index.html     version anglaise, fabriquée par outils/anglais.cjs
     www/admin.html        administration de l'agenda
     www/css/base.css      couleurs, polices, boutons, champs, heures (commun aux deux pages)
     www/css/site.css      mise en page du site
     www/css/admin.css     mise en page de l'administration
+    www/js/langue.js      T(français, anglais) : le texte dans la langue de la page
     www/js/config.js      tous les réglages
     www/js/outils.js      création d'éléments, contrôle des formulaires
     www/js/dates.js       dates et heures, à l'heure de Paris
@@ -30,6 +33,7 @@ HTML, CSS et JavaScript sans dépendance ni compilation. Seul `www/` est publié
     sources/              photos d'origine, jamais publiées
     outils/images.cjs     fabrique www/img/ à partir de sources/
     chat/                 ce que sait le chat (reflexes.org, Wikipédia) et copie des deux flux n8n
+    outils/anglais.cjs    traductions de la page, fabrique www/en/index.html
     outils/connaissance.cjs  fabrique www/connaissance.md, seule source du chat
     tests/                tests de bout en bout, avec un serveur d'essai qui exécute les vraies règles de serveur/
 
@@ -37,7 +41,7 @@ Les scripts sont des scripts classiques en `defer`, chargés dans l'ordre des ba
 
 ## Modifier le site
 
-- Un texte : dans `www/index.html`. Un horaire, un prix, un numéro : dans `www/js/config.js`, et dans `index.html` s'il y figure aussi (un test vérifie que les deux disent la même chose). Après tout changement de texte, relancer `node outils/connaissance.cjs` : le chat lit ce fichier.
+- Un texte : dans `www/index.html`. Un horaire, un prix, un numéro : dans `www/js/config.js`, et dans `index.html` s'il y figure aussi (un test vérifie que les deux disent la même chose). Après tout changement de texte ou de balise dans `index.html`, relancer `node outils/connaissance.cjs` (le chat lit ce fichier) et `node outils/anglais.cjs`.
 - Les phrases du site d'origine restent entières. Ne pas transformer un début de phrase en titre (« L'émergence » / « où le… ») : la suite paraît coupée, c'est arrivé. `tests/textes-origine.txt` garde les phrases d'origine et un test les cherche dans la page. Si Audrey fait changer un texte, le changer aussi dans ce fichier.
 - Une couleur ou une police : les variables en tête de `base.css`.
 - Une photo : la mettre dans `sources/`, puis `node outils/images.cjs`.
@@ -48,6 +52,15 @@ Avant chaque push, depuis la racine du dépôt (10 secondes, 9 tailles d'écran 
     node --test tests/*.cjs
 
 Voir en local : `python3 -m http.server 8000 -d www`.
+
+## Version anglaise et référencement
+
+- Une adresse par langue (`/` et `/en/`), comme le demande Google : chaque page a sa balise canonique et désigne l'autre (`hreflang`), `sitemap.xml` liste les deux. Pas de redirection selon la langue du navigateur : Google le déconseille, et le visiteur a le bouton FR / EN.
+- `www/en/index.html` ne se modifie jamais à la main. Les traductions sont dans `outils/anglais.cjs`, le texte français sert de clé : un texte changé en français sans sa traduction arrête l'outil et fait échouer les tests. Les textes des scripts sont côte à côte, `T('Le jour', 'The day')`.
+- Le mail de confirmation suit la langue de la page (`langue` envoyée avec la réservation). Celui d'Audrey reste en français et le signale. Le chat répond dans la langue du visiteur.
+- « Réflexe archaïque » se dit « primitive reflex ». Le numéro est en +33 dans la page anglaise.
+- Un test vérifie que les adresses, les langues, le plan du site et les données structurées disent la même chose, et que `noindex` et `robots.txt` changent ensemble.
+- L'ancien site n'avait qu'une page, à la racine : aucune adresse à rediriger.
 
 ## Mise en page
 
@@ -98,11 +111,17 @@ Même architecture que LOGE&NERJ et Nataliia : widget `@n8n/chat`, flux n8n, Cla
 3. Mentions légales et politique de confidentialité : le site recueille des coordonnées et des conversations.
 4. Vider les réservations d'essai de la table de l'agenda.
 5. Chat : dans `flux-recapitulatif.js`, remplacer `apexus.claude@gmail.com` par l'adresse d'Audrey. Dans `flux-chat.js`, mettre la nouvelle adresse du site (`allowedOrigins` et l'adresse de `connaissance.md`). Dans `flux-conversation.js`, retirer la dernière phrase du mail (« encore en démonstration »).
-6. Retirer le bandeau « Démo », les `noindex` et `robots.txt`, et remplacer l'adresse `apexusbertrand.github.io` dans l'en-tête de `index.html`.
+6. Référencement, au moment où le domaine pointe ici et pas avant (l'ancien site a le même texte à cette adresse) :
+   - retirer le bandeau `.preversion` et le `noindex` de `index.html` (pas celui de `admin.html`), avec leurs traductions, et mettre `Allow: /` dans `robots.txt`
+   - remplacer `https://apexusbertrand.github.io/ReflexesArchaiques/` par `https://www.reflexesarchaiques.org/` dans `index.html`, `sitemap.xml` et `robots.txt`, puis relancer `outils/anglais.cjs` et `outils/connaissance.cjs`
+   - garder `www.` : c'est l'adresse que Google connaît, l'autre doit y renvoyer
+   - Search Console : déclarer le domaine, envoyer `sitemap.xml`, demander l'indexation des deux pages
+   - fiche Google Business Profile d'Audrey : même nom, même adresse, même téléphone que le site, et le lien
 7. Portfolio Apexus : sur https://apexus.fr/IAWebsite/ (dépôt `apexus-bmt-site`, copie dans `Test_claude/apexus-site/`), mettre la nouvelle adresse du site dans la tuile « Réflexes archaïques » et retirer « En finalisation ».
 
 ## À valider avec Audrey
 
+- Version anglaise : la traduction, et le fait qu'elle reçoit bien des anglophones (la page ne le dit pas).
 - Durée du bilan : la page dit « environ 1,5h » (repris de son site), sa consigne dit 1h à 1h15.
 - Jours : la page dit « Je consulte les samedis » (« mercredis » retiré, il figurait sur son ancien site). La changer si elle ouvre régulièrement un autre jour.
 - Fautes laissées telles quelles, le contenu n'a pas été réécrit : « schémes », « Qu'est ce qu'un », « est il recommandé », « du traitements », « les faire seul », « Contactez moi ».

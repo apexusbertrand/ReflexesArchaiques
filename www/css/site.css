@@ -7,11 +7,18 @@ body{background:var(--jaune)}
 
 /* En-tête : menu replié sur téléphone, en ligne au-delà de 62rem */
 .entete{position:sticky;top:0;z-index:20;background:var(--jaune)}
-.entete .cadre{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.25rem}
-.marque{display:flex;align-items:center;gap:clamp(.5rem,2vw,.7rem);white-space:nowrap;font:700 clamp(.95rem,4.6vw,1.12rem)/1.1 var(--titre);letter-spacing:-.01em;text-decoration:none}
+.entete .cadre{display:flex;align-items:center;gap:clamp(.4rem,2vw,1rem);min-height:4.25rem}
+.marque{display:flex;align-items:center;gap:clamp(.5rem,2vw,.7rem);white-space:nowrap;font:700 clamp(.95rem,4.1vw,1.12rem)/1.1 var(--titre);letter-spacing:-.01em;text-decoration:none}
 .marque img{flex:none;width:clamp(2rem,10vw,2.5rem)}
 .marque small{display:block;margin-top:.2rem;font:400 .87em/1.1 var(--texte);letter-spacing:0}
-.menu-bouton{min-height:2.75rem;padding:.4rem 1rem;border:2px solid var(--sapin);border-radius:99px;background:none;font-weight:700}
+.langue,.menu-bouton{display:flex;flex:none;align-items:center;min-height:2.75rem;border:2px solid var(--sapin);border-radius:99px;background:none}
+.langue{margin-left:auto;padding:.2rem;font-size:.88rem;font-weight:700;line-height:1;text-decoration:none}
+.langue span{padding:.6rem clamp(.36rem,1.8vw,.5rem);border-radius:99px}
+html[lang=fr] .langue span:first-child,html[lang=en] .langue span:last-child{background:var(--sapin);color:var(--jaune)}
+.langue:hover span{text-decoration:underline}
+.menu-bouton{justify-content:center;width:2.75rem;padding:0}
+.menu-bouton svg{width:1.25rem}
+.menu-bouton path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 .menu-bouton[aria-expanded=true]{background:var(--sapin);color:var(--jaune)}
 .menu{position:absolute;inset:100% 0 auto;display:grid;padding:.5rem var(--marge) 1.5rem;background:var(--jaune);box-shadow:0 1.5rem 2rem rgb(19 36 30 / .18)}
 .menu-bouton[aria-expanded=false]+.menu{display:none}
@@ -128,6 +135,11 @@ address{display:grid;gap:.8rem;margin-top:1.5rem;font-size:1.1rem}
 .barre{position:fixed;inset:auto 0 0;z-index:15;display:grid;grid-template-columns:1fr auto;gap:.6rem;padding:.65rem var(--marge) calc(.65rem + env(safe-area-inset-bottom));background:var(--jaune);box-shadow:0 -.5rem 1.5rem rgb(19 36 30 / .16);transition:transform .25s,visibility .25s}
 .barre.cachee{transform:translateY(110%);visibility:hidden}
 
+/* Très petit téléphone : la place du logo va au changement de langue */
+@media (max-width:22rem){
+  .marque img{display:none}
+}
+
 /* Téléphone couché : on rend la hauteur au contenu */
 @media (max-height:30rem){
   html{scroll-padding-top:1rem}
@@ -138,8 +150,9 @@ address{display:grid;gap:.8rem;margin-top:1.5rem;font-size:1.1rem}
 @media (min-width:62rem){
   .menu-bouton,.barre{display:none}
   .pied{padding-bottom:1.75rem}
-  .menu-bouton[aria-expanded]+.menu{position:static;display:flex;align-items:center;gap:clamp(1rem,2vw,1.9rem);padding:0;box-shadow:none}
-  .menu a:not(.btn){padding:.4rem 0;border:0;font-size:1.02rem;white-space:nowrap}
+  .menu-bouton[aria-expanded]+.menu{position:static;display:flex;align-items:center;gap:clamp(.8rem,1.7vw,1.9rem);margin-left:auto;padding:0;box-shadow:none}
+  .langue{order:1;margin-left:0}
+  .menu a:not(.btn){padding:.4rem 0;border:0;font-size:clamp(.95rem,1.35vw,1.02rem);white-space:nowrap}
   .menu a:not(.btn):hover{text-decoration:underline}
   .menu .btn{margin:0;min-height:2.75rem}
 

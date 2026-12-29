@@ -21,11 +21,11 @@ function remplacer(zone, ...enfants) {
 
 // Règles des champs, par nom. Un champ absent de cette liste est libre.
 const REGLES = {
-  rendezVous: { valide: Boolean, message: 'Indiquez votre type de rendez-vous.' },
-  prenom: { valide: Boolean, message: 'Indiquez votre prénom.' },
-  nom: { valide: Boolean, message: 'Indiquez votre nom.' },
-  email: { valide: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), message: 'Vérifiez votre adresse e-mail.' },
-  telephone: { valide: (v) => /^\+?\d{10,15}$/.test(v.replace(/[\s.\-()]/g, '')), message: 'Vérifiez votre numéro (10 chiffres).' },
+  rendezVous: { valide: Boolean, message: T('Indiquez votre type de rendez-vous.', 'Please choose the type of appointment.') },
+  prenom: { valide: Boolean, message: T('Indiquez votre prénom.', 'Please enter your first name.') },
+  nom: { valide: Boolean, message: T('Indiquez votre nom.', 'Please enter your name.') },
+  email: { valide: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), message: T('Vérifiez votre adresse e-mail.', 'Please check your email address.') },
+  telephone: { valide: (v) => /^\+?\d{10,15}$/.test(v.replace(/[\s.\-()]/g, '')), message: T('Vérifiez votre numéro (10 chiffres).', 'Please check your number (at least 10 digits).') },
   code: { valide: (v) => v.replace(/\D/g, '').length === 8, message: 'Le code a 8 chiffres.' },
 };
 

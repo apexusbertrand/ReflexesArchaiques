@@ -3,10 +3,12 @@ const Reservation = (() => {
   const DATES_AFFICHEES = 8;
   const { cabinet } = CONFIG;
   const AVIS = {
-    pris: 'Ce créneau vient d’être pris. Choisissez une autre heure.',
-    trop: `Impossible de réserver un rendez-vous de plus pour le moment. Envoyez un SMS au ${cabinet.telephone}.`,
-    invalide: 'Vos coordonnées n’ont pas été acceptées. Vérifiez-les et réessayez.',
-    reseau: `La réservation n’a pas pu être confirmée. Si aucun mail ne vous arrive d’ici quelques minutes, réessayez ou envoyez un SMS au ${cabinet.telephone}.`,
+    pris: T('Ce créneau vient d’être pris. Choisissez une autre heure.', 'This slot has just been taken. Please choose another time.'),
+    trop: T(`Impossible de réserver un rendez-vous de plus pour le moment. Envoyez un SMS au ${cabinet.telephone}.`,
+      `No further appointment can be booked for now. Please text ${cabinet.telephone}.`),
+    invalide: T('Vos coordonnées n’ont pas été acceptées. Vérifiez-les et réessayez.', 'Your details were not accepted. Please check them and try again.'),
+    reseau: T(`La réservation n’a pas pu être confirmée. Si aucun mail ne vous arrive d’ici quelques minutes, réessayez ou envoyez un SMS au ${cabinet.telephone}.`,
+      `Your booking could not be confirmed. If no email reaches you within a few minutes, please try again or text ${cabinet.telephone}.`),
   };
   const zone = document.getElementById('agenda');
 
@@ -18,10 +20,10 @@ const Reservation = (() => {
   function choixDuJour(dates) {
     const affichees = etat.toutesLesDates ? dates : dates.slice(0, DATES_AFFICHEES);
     return el('div', {},
-      el('h3', { texte: 'Le jour' }),
-      el('div', { class: 'dates', role: 'group', 'aria-label': 'Jours disponibles' }, ...affichees.map((date) => {
+      el('h3', { texte: T('Le jour', 'Day') }),
+      el('div', { class: 'dates', role: 'group', 'aria-label': T('Jours disponibles', 'Available days') }, ...affichees.map((date) => {
         const n = libres(date).length;
-        const places = n ? `${n} libre${n > 1 ? 's' : ''}` : 'complet';
+        const places = n ? T(`${n} libre${n > 1 ? 's' : ''}`, `${n} free`) : T('complet', 'full');
         return el('button', {
           type: 'button', class: 'date', 'data-cle': date, 'aria-pressed': String(date === etat.date), 'aria-label': `${Dates.jour(date)}, ${places}`,
           clic: () => { Object.assign(etat, { date, creneau: null, avis: '' }); dessiner(); },
@@ -32,15 +34,15 @@ const Reservation = (() => {
         el('small', { texte: places }));
       })),
       affichees.length < dates.length && el('button', {
-        type: 'button', class: 'lien', texte: 'Voir plus de dates', clic: () => { etat.toutesLesDates = true; dessiner(); },
+        type: 'button', class: 'lien', texte: T('Voir plus de dates', 'Show more dates'), clic: () => { etat.toutesLesDates = true; dessiner(); },
       }));
   }
 
   const choixDeLheure = () => el('div', {},
-    el('h3', { texte: 'L’heure' }),
-    el('div', { class: 'heures', role: 'group', 'aria-label': `Heures du ${Dates.jour(etat.date)}` }, ...visibles(etat.date).map(({ creneau, libre }) => el('button', {
+    el('h3', { texte: T('L’heure', 'Time') }),
+    el('div', { class: 'heures', role: 'group', 'aria-label': `${T('Heures du', 'Times on')} ${Dates.jour(etat.date)}` }, ...visibles(etat.date).map(({ creneau, libre }) => el('button', {
       type: 'button', class: 'heure', 'data-cle': creneau, texte: Dates.heure(creneau),
-      disabled: !libre, 'aria-pressed': String(creneau === etat.creneau), 'aria-label': !libre && `${Dates.heure(creneau)}, déjà réservé`,
+      disabled: !libre, 'aria-pressed': String(creneau === etat.creneau), 'aria-label': !libre && `${Dates.heure(creneau)}, ${T('déjà réservé', 'already booked')}`,
       clic: () => { Object.assign(etat, { creneau, avis: '' }); dessiner(); montrer('form', 'input'); },
     }))));
 
@@ -51,23 +53,25 @@ const Reservation = (() => {
 
   function coordonnees() {
     const form = el('form', { novalidate: true },
-      el('h3', { texte: 'Vos coordonnées' }),
+      el('h3', { texte: T('Vos coordonnées', 'Your details') }),
       el('fieldset', { class: 'champ choix' },
-        el('legend', { texte: 'Votre rendez-vous' }),
+        el('legend', { texte: T('Votre rendez-vous', 'Your appointment') }),
         ...CONFIG.rendezVous.map((r) => el('label', {},
           el('input', { type: 'radio', name: 'rendezVous', value: r.id, 'data-cle': r.id, required: true, checked: etat.saisie.rendezVous === r.id }),
           el('span', { texte: r.nom }), el('strong', { texte: r.prix }))),
         el('p', { class: 'erreur' })),
       el('div', { class: 'champs' },
-        champ('prenom', 'Prénom', { autocomplete: 'given-name' }),
-        champ('nom', 'Nom', { autocomplete: 'family-name' }),
-        champ('email', 'E-mail', { type: 'email', autocomplete: 'email' }),
-        champ('telephone', 'Téléphone', { type: 'tel', autocomplete: 'tel' })),
+        champ('prenom', T('Prénom', 'First name'), { autocomplete: 'given-name' }),
+        champ('nom', T('Nom', 'Last name'), { autocomplete: 'family-name' }),
+        champ('email', T('E-mail', 'Email'), { type: 'email', autocomplete: 'email' }),
+        champ('telephone', T('Téléphone', 'Phone'), { type: 'tel', autocomplete: 'tel' })),
       el('button', {
         type: 'submit', class: 'btn', 'data-cle': 'reserver', disabled: etat.envoi,
-        texte: etat.envoi ? 'Réservation en cours...' : `Réserver le ${Dates.jour(etat.creneau.slice(0, 10))} à ${Dates.heure(etat.creneau)}`,
+        texte: etat.envoi ? T('Réservation en cours...', 'Booking...')
+          : `${T('Réserver le', 'Book')} ${Dates.jour(etat.creneau.slice(0, 10))} ${T('à', 'at')} ${Dates.heure(etat.creneau)}`,
       }),
-      el('p', { class: 'mention', texte: `Ces coordonnées servent à ${cabinet.praticienne} pour gérer votre rendez-vous. Elles sont effacées de l’agenda trois mois après.` }));
+      el('p', { class: 'mention', texte: T(`Ces coordonnées servent à ${cabinet.praticienne} pour gérer votre rendez-vous. Elles sont effacées de l’agenda trois mois après.`,
+        `${cabinet.praticienne} uses these details to manage your appointment. They are deleted from the calendar three months afterwards.`) }));
     form.addEventListener('input', () => { etat.saisie = Object.fromEntries(new FormData(form)); });
     form.addEventListener('submit', reserver);
     return form;
@@ -81,7 +85,7 @@ const Reservation = (() => {
     const { creneau } = etat;
     Object.assign(etat, { saisie: personne, envoi: true, avis: '' });
     dessiner();
-    const { ok, erreur } = await Serveur.appeler('reserver', { creneau, ...personne });
+    const { ok, erreur } = await Serveur.appeler('reserver', { creneau, ...personne, langue: T('fr', 'en') });
     etat.envoi = false;
 
     if (ok) {
@@ -100,25 +104,26 @@ const Reservation = (() => {
   }
 
   const confirmation = ({ prenom, email, creneau }) => el('div', { class: 'confirmation', tabindex: '-1', 'data-cle': 'confirmation' },
-    el('h3', { texte: `C’est réservé, ${prenom}.` }),
+    el('h3', { texte: T(`C’est réservé, ${prenom}.`, `You’re booked, ${prenom}.`) }),
     el('p', { class: 'quand', texte: Dates.creneau(creneau) }),
     el('p', {}, el('a', { href: cabinet.itineraire, target: '_blank', rel: 'noopener', texte: cabinet.adresse })),
-    el('p', { texte: `Un mail de confirmation part à ${email}. S’il n’arrive pas, regardez dans les indésirables.` }),
-    el('button', { type: 'button', class: 'btn btn-contour', texte: 'Réserver un autre créneau', clic: () => { etat.confirmation = null; dessiner(); } }));
+    el('p', { texte: T(`Un mail de confirmation part à ${email}. S’il n’arrive pas, regardez dans les indésirables.`,
+      `A confirmation email is on its way to ${email}. If it doesn’t arrive, please check your spam folder.`) }),
+    el('button', { type: 'button', class: 'btn btn-contour', texte: T('Réserver un autre créneau', 'Book another slot'), clic: () => { etat.confirmation = null; dessiner(); } }));
 
   // Sans créneau à montrer, le visiteur garde un moyen de prendre rendez-vous.
-  const autrement = (phrase, ...suite) => el('p', { class: 'vide' }, `${phrase} Écrivez à `,
-    el('a', { href: `mailto:${cabinet.email}`, texte: cabinet.email }), ` ou envoyez un SMS au ${cabinet.telephone}.`, ...suite);
+  const autrement = (phrase, ...suite) => el('p', { class: 'vide' }, `${phrase} ${T('Écrivez à', 'Please write to')} `,
+    el('a', { href: `mailto:${cabinet.email}`, texte: cabinet.email }), ` ${T('ou envoyez un SMS au', 'or text')} ${cabinet.telephone}.`, ...suite);
 
   function dessiner() {
     if (etat.confirmation) return remplacer(zone, confirmation(etat.confirmation));
-    if (Agenda.etat === 'attente') return remplacer(zone, el('p', { class: 'vide', role: 'status', texte: 'Lecture de l’agenda...' }));
+    if (Agenda.etat === 'attente') return remplacer(zone, el('p', { class: 'vide', role: 'status', texte: T('Lecture de l’agenda...', 'Loading the calendar...') }));
     if (Agenda.etat === 'panne') {
-      return remplacer(zone, autrement('L’agenda ne répond pas.'),
-        el('button', { type: 'button', class: 'btn btn-contour', texte: 'Réessayer', clic: (e) => { e.target.disabled = true; Agenda.charger(); } }));
+      return remplacer(zone, autrement(T('L’agenda ne répond pas.', 'The calendar is not responding.')),
+        el('button', { type: 'button', class: 'btn btn-contour', texte: T('Réessayer', 'Try again'), clic: (e) => { e.target.disabled = true; Agenda.charger(); } }));
     }
     const dates = Agenda.datesAVenir();
-    if (!dates.length) return remplacer(zone, autrement('Aucun créneau n’est ouvert pour le moment.'));
+    if (!dates.length) return remplacer(zone, autrement(T('Aucun créneau n’est ouvert pour le moment.', 'No slot is open at the moment.')));
     if (etat.creneau && !libres(etat.date).includes(etat.creneau)) Object.assign(etat, { creneau: null, avis: AVIS.pris });
     if (!dates.includes(etat.date)) Object.assign(etat, { date: dates.find((d) => libres(d).length) ?? dates[0], creneau: null });
 

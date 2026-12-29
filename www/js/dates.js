@@ -2,7 +2,7 @@
 // Une date s'écrit « 2027-01-09 », un créneau « 2027-01-09T09:00 ».
 const Dates = (() => {
   const utc = (date) => new Date(`${date}T00:00Z`);
-  const formater = (date, options) => utc(date).toLocaleDateString('fr-FR', { timeZone: 'UTC', ...options });
+  const formater = (date, options) => utc(date).toLocaleDateString(T('fr-FR', 'en-GB'), { timeZone: 'UTC', ...options });
   const minutes = (heure) => Number(heure.slice(0, 2)) * 60 + Number(heure.slice(3, 5));
 
   return {
@@ -27,7 +27,7 @@ const Dates = (() => {
     // Textes
     formater,
     jour: (date) => formater(date, { weekday: 'long', day: 'numeric', month: 'long' }),
-    heure: (creneau) => `${Number(creneau.slice(11, 13))}h${creneau.slice(14)}`,
-    creneau: (c) => `${formater(c.slice(0, 10), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} à ${Dates.heure(c)}`,
+    heure: (creneau) => `${Number(creneau.slice(11, 13))}${T('h', ':')}${creneau.slice(14)}`,
+    creneau: (c) => `${formater(c.slice(0, 10), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} ${T('à', 'at')} ${Dates.heure(c)}`,
   };
 })();

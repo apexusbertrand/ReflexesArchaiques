@@ -1,2 +1,5 @@
+# Préversion fermée aux moteurs. À la mise en ligne : « Allow: / » (voir CLAUDE.md).
 User-agent: *
 Disallow: /
+
+Sitemap: https://apexusbertrand.github.io/ReflexesArchaiques/sitemap.xml
