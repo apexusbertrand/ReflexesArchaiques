@@ -435,6 +435,22 @@ describe('version anglaise', { concurrency: true }, () => {
     assert.equal(await page.getAttribute('html', 'lang'), 'fr');
   }));
 
+  test('un navigateur français ne retraduit pas la page anglaise', avec({ locale: 'fr-FR' }, async (ouvrir) => {
+    const page = await ouvrir('en/');
+    assert.equal(await page.locator('head > meta[name=google][content=notranslate]').count(), 1);
+    assert.equal(await page.getAttribute('html', 'translate'), 'no');
+    // S'il le fait quand même, il change <html lang> : nos textes et le bouton restent sur l'anglais.
+    await page.evaluate(() => { document.documentElement.lang = 'fr'; });
+    await page.locator('.heure').first().click();
+    assert.match(await page.innerText('#agenda [type=submit]'), /^Book /);
+    assert.equal(await page.locator('.langue span').nth(1).evaluate((e) => getComputedStyle(e).color), 'rgb(255, 194, 61)');
+  }));
+
+  test('un navigateur allemand peut traduire la page anglaise', avec({ locale: 'de-DE' }, async (ouvrir) => {
+    const page = await ouvrir('en/');
+    assert.equal(await page.locator('meta[name=google]').count(), 0);
+  }));
+
   test('réservation : écran et confirmation en anglais, mail au cabinet en français', avec({ creneaux: ['2027-01-09T09:00', '2027-01-09T14:00'], maintenant: '2027-01-05T09:00:00Z' }, async (ouvrir, ctx, bdd) => {
     const page = await ouvrir('en/');
     assert.deepEqual(await heures(page), ['9:00', '14:00']);

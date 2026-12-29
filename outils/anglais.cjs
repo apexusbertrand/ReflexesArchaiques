@@ -8,6 +8,10 @@ const WWW = join(__dirname, '../www');
 const SORTIE = join(WWW, 'en/index.html');
 const TELEPHONE = '+33&nbsp;6&nbsp;64&nbsp;67&nbsp;95&nbsp;02';
 
+// Un Chrome réglé en français traduit de lui-même les pages anglaises : le bouton EN semblait ne rien faire.
+// On l'arrête pour qui lit le français, il a notre version. Les autres (allemand, italien...) gardent la traduction du navigateur.
+const SANS_TRADUCTION = `<script>if (navigator.languages.some((l) => /^fr/i.test(l))) { document.documentElement.translate = false; document.head.insertAdjacentHTML('beforeend', '<meta name="google" content="notranslate">'); }</script>`;
+
 // Texte français (espaces insécables écrites comme des espaces simples) : texte anglais.
 const TRADUCTIONS = {
   // En-tête de la page et données pour Google
@@ -174,7 +178,8 @@ function pageAnglaise() {
     ['og:locale" content="fr_FR"', 'og:locale" content="en_GB"'],
     ['og:locale:alternate" content="en_GB"', 'og:locale:alternate" content="fr_FR"'],
     ['og:image" content="' + adresse + 'img/partage.jpg"', 'og:image" content="' + adresse + 'img/partage-en.jpg"'],
-    ['href="en/" hreflang="en" lang="en" aria-label="English version"', 'href="../" hreflang="fr" lang="fr" aria-label="Version française"'])
+    ['href="en/" hreflang="en" lang="en" translate="no" aria-label="English version"', 'href="../" hreflang="fr" lang="fr" translate="no" aria-label="Version française"'],
+    ['<meta charset="utf-8">\n', `<meta charset="utf-8">\n${SANS_TRADUCTION}\n`])
     .replace(/(["\s])((?:css|js|img|fonts)\/)/g, '$1../$2')
     // Données structurées : seuls les textes, pas les adresses.
     .replace(/("(?:name|description|priceRange)": ")([^"]+)"/g, (_, debut, texte) => `${debut}${traduire(texte)}"`)

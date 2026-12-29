@@ -58,6 +58,7 @@ Voir en local : `python3 -m http.server 8000 -d www`.
 - Une adresse par langue (`/` et `/en/`), comme le demande Google : chaque page a sa balise canonique et désigne l'autre (`hreflang`), `sitemap.xml` liste les deux. Pas de redirection selon la langue du navigateur : Google le déconseille, et le visiteur a le bouton FR / EN.
 - `www/en/index.html` ne se modifie jamais à la main. Les traductions sont dans `outils/anglais.cjs`, le texte français sert de clé : un texte changé en français sans sa traduction arrête l'outil et fait échouer les tests. Les textes des scripts sont côte à côte, `T('Le jour', 'The day')`.
 - Le mail de confirmation suit la langue de la page (`langue` envoyée avec la réservation). Celui d'Audrey reste en français et le signale. Le chat répond dans la langue du visiteur.
+- Chrome réglé en français traduit seul les pages anglaises en français : la page anglaise le lui interdit, mais seulement aux navigateurs qui lisent le français (`SANS_TRADUCTION` dans `outils/anglais.cjs`).
 - « Réflexe archaïque » se dit « primitive reflex ». Le numéro est en +33 dans la page anglaise.
 - Un test vérifie que les adresses, les langues, le plan du site et les données structurées disent la même chose, et que `noindex` et `robots.txt` changent ensemble.
 - L'ancien site n'avait qu'une page, à la racine : aucune adresse à rediriger.

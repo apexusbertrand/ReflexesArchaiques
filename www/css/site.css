@@ -14,7 +14,7 @@ body{background:var(--jaune)}
 .langue,.menu-bouton{display:flex;flex:none;align-items:center;min-height:2.75rem;border:2px solid var(--sapin);border-radius:99px;background:none}
 .langue{margin-left:auto;padding:.2rem;font-size:.88rem;font-weight:700;line-height:1;text-decoration:none}
 .langue span{padding:.6rem clamp(.36rem,1.8vw,.5rem);border-radius:99px}
-html[lang=fr] .langue span:first-child,html[lang=en] .langue span:last-child{background:var(--sapin);color:var(--jaune)}
+.langue[hreflang=en] span:first-child,.langue[hreflang=fr] span:last-child{background:var(--sapin);color:var(--jaune)}
 .langue:hover span{text-decoration:underline}
 .menu-bouton{justify-content:center;width:2.75rem;padding:0}
 .menu-bouton svg{width:1.25rem}
