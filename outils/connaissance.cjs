@@ -1,5 +1,5 @@
 // Fabrique www/connaissance.md, tout ce que l'assistant du chat a le droit de savoir :
-//   node reflexes-archaiques/outils/connaissance.cjs
+//   node outils/connaissance.cjs
 // Source 1 : le texte de www/index.html, pris tel quel. Sources 2 et 3 : les notes de chat/.
 const { readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');

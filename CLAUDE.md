@@ -4,8 +4,8 @@ Site d'Audrey Marat (réflexes archaïques, méthode RMTi, Chamonix) : une page 
 
 C'est une démo à valider, en `noindex`, publiée à chaque push sur `main` par `.github/workflows/deploy-pages.yml` :
 
-- Site : https://apexusbertrand.github.io/Test_claude/reflexes-archaiques/
-- Administration : https://apexusbertrand.github.io/Test_claude/reflexes-archaiques/admin.html
+- Site : https://apexusbertrand.github.io/ReflexesArchaiques/
+- Administration : https://apexusbertrand.github.io/ReflexesArchaiques/admin.html
 
 ## Organisation
 
@@ -37,17 +37,17 @@ Les scripts sont des scripts classiques en `defer`, chargés dans l'ordre des ba
 
 ## Modifier le site
 
-- Un texte : dans `www/index.html`. Un horaire, un prix, un numéro : dans `www/js/config.js`, et dans `index.html` s'il y figure aussi (un test vérifie que les deux disent la même chose). Après tout changement de texte, relancer `node reflexes-archaiques/outils/connaissance.cjs` : le chat lit ce fichier.
+- Un texte : dans `www/index.html`. Un horaire, un prix, un numéro : dans `www/js/config.js`, et dans `index.html` s'il y figure aussi (un test vérifie que les deux disent la même chose). Après tout changement de texte, relancer `node outils/connaissance.cjs` : le chat lit ce fichier.
 - Les phrases du site d'origine restent entières. Ne pas transformer un début de phrase en titre (« L'émergence » / « où le… ») : la suite paraît coupée, c'est arrivé. `tests/textes-origine.txt` garde les phrases d'origine et un test les cherche dans la page. Si Audrey fait changer un texte, le changer aussi dans ce fichier.
 - Une couleur ou une police : les variables en tête de `base.css`.
-- Une photo : la mettre dans `sources/`, puis `node reflexes-archaiques/outils/images.cjs`.
+- Une photo : la mettre dans `sources/`, puis `node outils/images.cjs`.
 - Les liens vers les CSS et JS reçoivent un numéro de version à la publication, rien à faire à la main.
 
 Avant chaque push, depuis la racine du dépôt (10 secondes, 9 tailles d'écran avec rotation) :
 
-    node --test reflexes-archaiques/tests/*.cjs
+    node --test tests/*.cjs
 
-Voir en local : `python3 -m http.server 8000 -d reflexes-archaiques/www`.
+Voir en local : `python3 -m http.server 8000 -d www`.
 
 ## Mise en page
 
@@ -99,7 +99,7 @@ Même architecture que LOGE&NERJ et Nataliia : widget `@n8n/chat`, flux n8n, Cla
 4. Vider les réservations d'essai de la table de l'agenda.
 5. Chat : dans `flux-recapitulatif.js`, remplacer `apexus.claude@gmail.com` par l'adresse d'Audrey. Dans `flux-chat.js`, mettre la nouvelle adresse du site (`allowedOrigins` et l'adresse de `connaissance.md`). Dans `flux-conversation.js`, retirer la dernière phrase du mail (« encore en démonstration »).
 6. Retirer le bandeau « Démo », les `noindex` et `robots.txt`, et remplacer l'adresse `apexusbertrand.github.io` dans l'en-tête de `index.html`.
-7. Portfolio Apexus : sur https://apexus.fr/IAWebsite/ (dépôt `apexus-bmt-site`, copie dans `apexus-site/`), mettre la nouvelle adresse du site dans la tuile « Réflexes archaïques » et retirer « En finalisation ».
+7. Portfolio Apexus : sur https://apexus.fr/IAWebsite/ (dépôt `apexus-bmt-site`, copie dans `Test_claude/apexus-site/`), mettre la nouvelle adresse du site dans la tuile « Réflexes archaïques » et retirer « En finalisation ».
 
 ## À valider avec Audrey
 

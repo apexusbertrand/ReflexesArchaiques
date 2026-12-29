@@ -531,4 +531,4 @@ export default workflow('reflexes-archaiques-administration', 'Site Réflexes ar
   .to(oublierAcces)
   .add(sticky(`## Administration du site Réflexes archaïques
 La page admin.html passe toujours par ici. On y entre avec un code reçu par mail (8 chiffres, 10 minutes, 5 essais, 5 codes par heure), échangé contre un jeton valable 60 jours. Seules les empreintes du code et du jeton sont gardées, dans acces_reflexes_archaiques. Les adresses autorisées sont en tête du nœud « Décider ».
-Chaque nuit, les rendez-vous de plus de 3 mois et les accès périmés sont effacés. Source : reflexes-archaiques/serveur/flux-administration.js.`, [], { position: [0, 100], width: 640, height: 240, color: 5 }));
+Chaque nuit, les rendez-vous de plus de 3 mois et les accès périmés sont effacés. Source : serveur/flux-administration.js.`, [], { position: [0, 100], width: 640, height: 240, color: 5 }));

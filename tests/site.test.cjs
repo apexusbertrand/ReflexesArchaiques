@@ -1,4 +1,4 @@
-// Tests de bout en bout : node --test reflexes-archaiques/tests/*.cjs
+// Tests de bout en bout : node --test tests/*.cjs
 // Playwright est déjà installé dans les sessions Claude Code. Chaque test a son propre navigateur vierge.
 const { after, before, describe, test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -421,7 +421,7 @@ test('pied de page : année en cours et lien vers Apexus', avec({ maintenant: '2
 
 test('la connaissance du chat est à jour', () => {
   const { connaissance, SORTIE } = require('../outils/connaissance.cjs');
-  assert.equal(readFileSync(SORTIE, 'utf8'), connaissance(), 'relancer node reflexes-archaiques/outils/connaissance.cjs');
+  assert.equal(readFileSync(SORTIE, 'utf8'), connaissance(), 'relancer node outils/connaissance.cjs');
 });
 
 // Les vrais nœuds du flux qui envoie à Audrey la conversation de quelqu'un qui a laissé ses coordonnées.

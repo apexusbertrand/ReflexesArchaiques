@@ -111,4 +111,4 @@ export default workflow('reflexes-archaiques-recapitulatif', 'Site Réflexes arc
   .to(effacer)
   .add(sticky(`## Récapitulatif du soir
 Chaque jour à 18 h (heure de Paris), un seul mail avec les conversations du chat des dernières 24 heures, provisoirement à apexus.claude. Aucun mail s'il n'y a eu personne. Les échanges de plus de 30 jours sont effacés de chat_reflexes_archaiques.
-Source de ce flux : reflexes-archaiques/chat/flux-recapitulatif.js.`, [], { position: [200, -200], width: 720, height: 160, color: 5 }));
+Source de ce flux : chat/flux-recapitulatif.js.`, [], { position: [200, -200], width: 720, height: 160, color: 5 }));

@@ -23,7 +23,7 @@ const lire = node({
     position: [220, 100],
     parameters: {
       method: 'GET',
-      url: 'https://apexusbertrand.github.io/Test_claude/reflexes-archaiques/connaissance.md',
+      url: 'https://apexusbertrand.github.io/ReflexesArchaiques/connaissance.md',
       options: { response: { response: { responseFormat: 'text' } }, timeout: 8000 },
     },
     executeOnce: true,
@@ -329,6 +329,6 @@ export default workflow('reflexes-archaiques-chat', 'Site Réflexes archaïques,
   .add(assistant.onError(secours))
   .add(controler.onError(secours))
   .add(sticky(`## Chat du site Réflexes archaïques
-Le widget @n8n/chat du site (dépôt Test_claude, reflexes-archaiques/www/js/chat.js) appelle ce Chat Trigger. L'agent répond uniquement d'après connaissance.md, publié par le site (textes d'Audrey Marat, reflexes.org, Wikipédia). Si ce fichier ne se charge pas, il ne répond pas de tête : réponse de secours. Les liens inventés sont retirés. Chaque échange est archivé 30 jours dans chat_reflexes_archaiques.
+Le widget @n8n/chat du site (dépôt ReflexesArchaiques, www/js/chat.js) appelle ce Chat Trigger. L'agent répond uniquement d'après connaissance.md, publié par le site (textes d'Audrey Marat, reflexes.org, Wikipédia). Si ce fichier ne se charge pas, il ne répond pas de tête : réponse de secours. Les liens inventés sont retirés. Chaque échange est archivé 30 jours dans chat_reflexes_archaiques.
 Si le visiteur laisse un téléphone ou un e-mail, le flux « Conversation à transmettre » envoie la conversation à Audrey Marat.
-Source de ce flux : reflexes-archaiques/chat/flux-chat.js.`, [], { position: [200, -240], width: 900, height: 200, color: 5 }));
+Source de ce flux : chat/flux-chat.js.`, [], { position: [200, -240], width: 900, height: 200, color: 5 }));

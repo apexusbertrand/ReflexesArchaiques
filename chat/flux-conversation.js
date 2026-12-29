@@ -111,7 +111,7 @@ const lien = (c) => '<a href="' + (c.includes('@') ? 'mailto:' + h(c) : 'tel:' +
 const html = '<p>Une personne a laissé ses coordonnées dans le chat du site : <b>' + trouvees.map(lien).join(', ') + '</b></p>'
   + '<h3 style="color:#16362c;border-top:3px solid #ffc23d;padding-top:8px">La conversation, le ' + jour + ' à ' + debut.slice(11, 16).replace(':', 'h') + '</h3>'
   + lignes.map((m) => '<p><b>Visiteur :</b> ' + h(m.message_visiteur) + '</p><p style="color:#4a5a53"><b>Assistant :</b> ' + h(m.reponse_assistant) + '</p>').join('')
-  + '<p style="color:#4a5a53;border-top:1px solid #ccc;padding-top:8px">Mail envoyé par la nouvelle version du site Réflexes archaïques, encore en démonstration : https://apexusbertrand.github.io/Test_claude/reflexes-archaiques/</p>';
+  + '<p style="color:#4a5a53;border-top:1px solid #ccc;padding-top:8px">Mail envoyé par la nouvelle version du site Réflexes archaïques, encore en démonstration : https://apexusbertrand.github.io/ReflexesArchaiques/</p>';
 return [{ json: { objet: 'Chat du site : ' + trouvees[0] + ' a laissé ses coordonnées', html, repondreA: trouvees.find((c) => c.includes('@')) || '' } }];`,
     },
   },
@@ -151,4 +151,4 @@ export default workflow('reflexes-archaiques-conversation', 'Site Réflexes arch
   .to(envoyer)
   .add(sticky(`## Conversation à transmettre à Audrey
 Appelé par le flux du chat après chaque échange. Si le visiteur a écrit un téléphone ou un e-mail, on attend 10 minutes de silence puis toute la conversation part par mail à Audrey Marat. Si le visiteur revient plus tard, la conversation complète repart.
-Source de ce flux : reflexes-archaiques/chat/flux-conversation.js.`, [], { position: [0, -240], width: 900, height: 180, color: 5 }));
+Source de ce flux : chat/flux-conversation.js.`, [], { position: [0, -240], width: 900, height: 180, color: 5 }));
