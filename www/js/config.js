@@ -1,6 +1,6 @@
 // Tous les réglages du site sont ici.
 const CONFIG = {
-  // Repris aussi dans index.html (en-tête, contact, bouton SMS) : changer les deux.
+  // Repris aussi dans index.html (en-tête, contact, boutons SMS et WhatsApp) : changer les deux.
   cabinet: {
     praticienne: 'Audrey Marat',
     adresse: 'Corpus santé, 7 place Edmond Desailloud, Chamonix',

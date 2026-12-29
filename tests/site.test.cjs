@@ -413,6 +413,20 @@ test('chaque phrase du site d’origine est là, entière', avec({}, async (ouvr
   assert.deepEqual(origine.filter((phrase) => !blocs.includes(nettoyer(phrase))), []);
 }));
 
+describe('bouton WhatsApp', () => {
+  const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+  const essai = (options, attendu) => avec(options, async (ouvrir) => {
+    const page = await ouvrir();
+    const lien = page.locator('#whatsapp a');
+    assert.equal(await lien.isVisible(), attendu);
+    const numero = (await page.evaluate('CONFIG.cabinet.telephone')).replace(/\D/g, '').replace(/^0/, '33');
+    assert.equal(await lien.getAttribute('href'), `https://wa.me/${numero}`);
+  });
+  test('visible sur téléphone', essai(mobile, true));
+  test('visible sur un Android qui se dit « souris »', essai({ userAgent: 'Mozilla/5.0 (Linux; Android 15; SM-S928B) AppleWebKit/537.36 Chrome/142.0 Mobile Safari/537.36' }, true));
+  test('absent sur ordinateur, même en petite fenêtre', essai({ viewport: { width: 390, height: 844 } }, false));
+});
+
 test('pied de page : année en cours et lien vers Apexus', avec({ maintenant: '2028-03-05T09:00:00Z' }, async (ouvrir) => {
   const page = await ouvrir();
   assert.match(await page.locator('.pied').innerText(), /© 2023-2028 Chamonix réflexes archaïques\. Tous droits réservés\./);

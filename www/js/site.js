@@ -1,4 +1,4 @@
-// Menu du téléphone, barre du bas, formulaire de contact et année du pied de page.
+// Menu du téléphone, barre du bas, bouton WhatsApp, formulaire de contact et année du pied de page.
 
 (() => {
   const bouton = document.querySelector('.menu-bouton');
@@ -45,5 +45,8 @@
     retour.replaceChildren('Le message n’est pas parti. ', el('a', { href: adresse, texte: 'L’envoyer depuis ma messagerie' }));
   });
 })();
+
+// WhatsApp : seulement sur téléphone et tablette. Certains Samsung à stylet se disent « souris », d'où le nom de l'appareil en plus.
+document.getElementById('whatsapp').hidden = !(matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent));
 
 document.getElementById('annee').textContent = new Date().getFullYear();

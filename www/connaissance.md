@@ -95,6 +95,7 @@ chamonix@reflexesarchaiques.org
 Corpus santé,
 7 place Edmond Desailloud, Chamonix
 Je consulte les samedis
+Écrire sur WhatsApp
 
 ### Venir au cabinet
 Corpus santé, 7 place Edmond Desailloud, Chamonix Ouvrir dans Google Maps Pour finir à pied, repérez l’épingle rouge sur ces deux vues.

@@ -106,6 +106,9 @@ body{background:var(--jaune)}
 
 /* Contact et pied de page */
 address{display:grid;gap:.8rem;margin-top:1.5rem;font-size:1.1rem}
+.btn-jaune{margin-top:.4rem;border-color:var(--jaune);background:var(--jaune);color:var(--sapin)}
+.btn-jaune:hover{background:transparent;color:var(--jaune)}
+.btn-jaune svg{flex:none;fill:currentColor}
 #contact .duo .photo{aspect-ratio:4/3;object-position:50% 40%}
 .venir{display:grid;gap:1.25rem;margin-top:clamp(3rem,7vw,5.5rem)}
 .venir p{margin-top:1.25rem}
