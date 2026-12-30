@@ -1,0 +1,5 @@
+# À poser dans www/ de l'hébergement de reflexesarchaiques.eu : tout part vers le .org, même page.
+RewriteEngine On
+# Laisse passer la vérification du certificat SSL.
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^(.*)$ https://www.reflexesarchaiques.org/$1 [R=301,L]

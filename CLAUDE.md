@@ -35,6 +35,7 @@ HTML, CSS et JavaScript sans dépendance ni compilation. Seul `www/` est publié
     chat/                 ce que sait le chat (reflexes.org, Wikipédia) et copie des deux flux n8n
     outils/anglais.cjs    traductions de la page, fabrique www/en/index.html
     outils/connaissance.cjs  fabrique www/connaissance.md, seule source du chat
+    outils/redirection-eu/  renvoi de reflexesarchaiques.eu vers le .org, à poser chez OVH
     tests/                tests de bout en bout, avec un serveur d'essai qui exécute les vraies règles de serveur/
 
 Les scripts sont des scripts classiques en `defer`, chargés dans l'ordre des balises, et non des modules : la page s'ouvre ainsi aussi d'un double-clic (mais sans l'agenda, que n8n ne donne qu'à l'adresse du site).
@@ -118,7 +119,8 @@ Même architecture que LOGE&NERJ et Nataliia : widget `@n8n/chat`, flux n8n, Cla
    - garder `www.` : c'est l'adresse que Google connaît, l'autre doit y renvoyer
    - Search Console : déclarer le domaine, envoyer `sitemap.xml`, demander l'indexation des deux pages
    - fiche Google Business Profile d'Audrey : même nom, même adresse, même téléphone que le site, et le lien
-7. Portfolio Apexus : sur https://apexus.fr/IAWebsite/ (dépôt `apexus-bmt-site`, copie dans `Test_claude/apexus-site/`), mettre la nouvelle adresse du site dans la tuile « Réflexes archaïques » et retirer « En finalisation ».
+7. reflexesarchaiques.eu renvoie vers le .org (demandé par Bertrand), jamais de copie du site. Poser `outils/redirection-eu/.htaccess` dans `www/` de l'hébergement gratuit OVH du .eu, certificat SSL activé pour `reflexesarchaiques.eu` et `www.`. Ne pas utiliser la redirection de la console OVH : elle ne répond pas en https, et Chrome avertit le visiteur.
+8. Portfolio Apexus : sur https://apexus.fr/IAWebsite/ (dépôt `apexus-bmt-site`, copie dans `Test_claude/apexus-site/`), mettre la nouvelle adresse du site dans la tuile « Réflexes archaïques » et retirer « En finalisation ».
 
 ## À valider avec Audrey
 
