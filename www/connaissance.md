@@ -98,7 +98,7 @@ Je consulte les samedis
 Écrire sur WhatsApp
 
 ### Venir au cabinet
-Corpus santé, 7 place Edmond Desailloud, Chamonix Ouvrir dans Google Maps Pour finir à pied, repérez l’épingle rouge sur ces deux vues.
+Corpus santé, 7 place Edmond Desailloud, Chamonix Ouvrir dans Google Maps Pour finir à pied, repérez la cour à la pelouse ovale. L’entrée est au pied de l’immeuble au grand toit gris, sous l’épingle rouge.
 
 # SOURCE 2 : reflexes.org
 

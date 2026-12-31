@@ -143,9 +143,9 @@ const TRADUCTIONS = {
   'Une feuille d’arbre découpée en silhouettes d’animaux et de personnes': 'A leaf cut into the shapes of animals and people',
   'Venir au cabinet': 'Getting to the practice',
   'Ouvrir dans Google Maps': 'Open in Google Maps',
-  'Pour finir à pied, repérez l’épingle rouge sur ces deux vues.': 'For the last few steps on foot, look for the red pin in these two views.',
-  'Vue aérienne face à la montagne : l’épingle rouge est derrière les sapins, entre deux immeubles blancs aux toits gris': 'Aerial view facing the mountain: the red pin is behind the fir trees, between two white buildings with grey roofs',
-  'Vue aérienne de la place : au fond de la cour à la pelouse ovale, l’épingle rouge est derrière l’immeuble au grand toit, côté arbres': 'Aerial view of the square: at the far end of the courtyard with the oval lawn, the red pin is behind the building with the large roof, on the side of the trees',
+  'Pour finir à pied, repérez la cour à la pelouse ovale. L’entrée est au pied de l’immeuble au grand toit gris, sous l’épingle rouge.': 'For the last few steps on foot, look for the courtyard with the oval lawn. The entrance is at the foot of the building with the large grey roof, under the red pin.',
+  'Vue aérienne face à la montagne : l’immeuble blanc du cabinet, au grand toit gris en pente, est au centre à droite': 'Aerial view facing the mountain: the white building with the large sloping grey roof, centre right, is where the practice is',
+  'Vue aérienne de la place : l’épingle rouge marque l’entrée, au pied de l’immeuble au grand toit gris, au bord de la cour à la pelouse ovale': 'Aerial view of the square: the red pin marks the entrance, at the foot of the building with the large grey roof, beside the courtyard with the oval lawn',
   'Chamonix réflexes archaïques. Tous droits réservés.': 'Chamonix réflexes archaïques. All rights reserved.',
   'Envie d’un site aussi soigné pour votre activité ? Site créé par': 'Would you like a website this carefully made for your business? Site by',
 };

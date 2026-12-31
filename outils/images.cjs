@@ -6,13 +6,15 @@ const { join } = require('node:path');
 
 const SOURCES = join(__dirname, '../sources');
 const IMG = join(__dirname, '../www/img');
-// Nom publié, fichier d'origine, largeurs. Jamais plus large que l'original.
+// Nom publié, fichier d'origine, largeurs, et au besoin la bande à garder [départ, largeur]. Jamais plus large que l'original.
 const PHOTOS = [
   ['accueil', 'hero.jpg', [480, 750, 937]],
   ['mains', 'mains.jpg', [480, 960]],
   ['audrey', 'audrey.jpg', [400, 684]],
   ['feuille', 'feuille.jpg', [480, 750]],
   ['rmti', 'rmti.png', [225]],
+  ['acces-montagne', 'acces.jpg', [480, 762], [0, 762]],
+  ['acces-entree', 'acces.jpg', [480, 762], [772, 762]],
 ];
 const enLigne = (chemin, type) => `data:${type};base64,${readFileSync(chemin).toString('base64')}`;
 
@@ -20,17 +22,18 @@ const enLigne = (chemin, type) => `data:${type};base64,${readFileSync(chemin).to
   const navigateur = await chromium.launch();
   const page = await navigateur.newPage();
 
-  for (const [nom, fichier, largeurs] of PHOTOS) {
+  for (const [nom, fichier, largeurs, bande] of PHOTOS) {
     for (const largeur of largeurs) {
-      const webp = await page.evaluate(async ([src, l]) => {
+      const webp = await page.evaluate(async ([src, l, bande]) => {
         const image = Object.assign(new Image(), { src });
         await image.decode();
-        const toile = Object.assign(document.createElement('canvas'), { width: l, height: Math.round(image.naturalHeight * l / image.naturalWidth) });
+        const [x, large] = bande ?? [0, image.naturalWidth];
+        const toile = Object.assign(document.createElement('canvas'), { width: l, height: Math.round(image.naturalHeight * l / large) });
         const dessin = toile.getContext('2d');
         dessin.imageSmoothingQuality = 'high';
-        dessin.drawImage(image, 0, 0, toile.width, toile.height);
+        dessin.drawImage(image, x, 0, large, image.naturalHeight, 0, 0, toile.width, toile.height);
         return toile.toDataURL('image/webp', 0.8).split(',')[1];
-      }, [enLigne(join(SOURCES, fichier), fichier.endsWith('png') ? 'image/png' : 'image/jpeg'), largeur]);
+      }, [enLigne(join(SOURCES, fichier), fichier.endsWith('png') ? 'image/png' : 'image/jpeg'), largeur, bande]);
       writeFileSync(join(IMG, largeurs.length > 1 ? `${nom}-${largeur}.webp` : `${nom}.webp`), Buffer.from(webp, 'base64'));
     }
   }
